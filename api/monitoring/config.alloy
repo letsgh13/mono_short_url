@@ -33,6 +33,10 @@ loki.process "logs" {
     stage.drop {
       expression = "127\\.0\\.0\\.1:\\d+ - \"GET /openapi\\.json"
     }
+    // ... i ich wpisy czasu odpowiedzi z middleware'u (logfmt)
+    stage.drop {
+      expression = "method=GET route=/openapi\\.json "
+    }
 
     // traceback trafia do jednego wpisu razem z linią ERROR
     stage.multiline {
