@@ -1,9 +1,11 @@
+import logging
 import secrets
 import sqlite3
 import string
+import time
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 
@@ -13,6 +15,15 @@ from db import get_db, init_db
 ALPHABET = string.ascii_lowercase + string.digits
 MAX_CODE_ATTEMPTS = 10
 
+# Logi czasu odpowiedzi w logfmt. Prefiks "INFO:" pasuje do formatu uvicorna, którego
+# oczekuje Alloy (stage.multiline / stage.regex w monitoring/config.alloy).
+request_logger = logging.getLogger("short_url.request")
+request_logger.setLevel(logging.INFO)
+if not request_logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(levelname)s:     %(message)s"))
+    request_logger.addHandler(_handler)
+
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
@@ -21,6 +32,23 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Skracacz linków", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def log_request_duration(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    duration_ms = (time.perf_counter() - start) * 1000
+    # szablon ścieżki (np. /r/{code}) zamiast surowego URL-a, żeby nie mnożyć serii w Loki
+    route = getattr(request.scope.get("route"), "path", "unmatched")
+    request_logger.info(
+        "method=%s route=%s status=%d duration_ms=%.2f",
+        request.method,
+        route,
+        response.status_code,
+        duration_ms,
+    )
+    return response
 
 
 class LinkIn(BaseModel):
