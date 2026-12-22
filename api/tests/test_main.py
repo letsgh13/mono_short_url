@@ -51,3 +51,22 @@ def test_gives_up_after_too_many_collisions(client, monkeypatch):
     monkeypatch.setattr(main, "generate_code", lambda length: "zzzz")
     assert client.post("/links", json={"url": "https://example.com/1"}).status_code == 201
     assert client.post("/links", json={"url": "https://example.com/2"}).status_code == 503
+
+
+def test_delete_link(client):
+    code = client.post("/links", json={"url": "https://example.com/1"}).json()["code"]
+    other = client.post("/links", json={"url": "https://example.com/2"}).json()["code"]
+
+    r = client.delete(f"/links/{code}")
+    assert r.status_code == 204
+    assert r.content == b""
+
+    assert client.get(f"/r/{code}", follow_redirects=False).status_code == 404
+    assert client.get(f"/links/{code}/stats").status_code == 404
+    assert client.get(f"/links/{other}/stats").status_code == 200
+
+
+def test_delete_unknown_code_returns_404(client):
+    r = client.delete("/links/nope")
+    assert r.status_code == 404
+    assert r.json() == {"detail": "Nie ma takiego kodu"}
