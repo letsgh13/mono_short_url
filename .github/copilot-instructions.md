@@ -14,6 +14,9 @@ This repository contains two independent parts:
 The API and Terraform root are not wired together by application code. Keep changes
 scoped to the relevant part unless the task explicitly spans both.
 
+The repo-wide `/triage [service]` skill (`.github/skills/triage/SKILL.md`) analyses the last
+30 minutes of Compose logs. Its Claude Code counterpart is `.claude/skills/triage/SKILL.md`.
+
 ## Build, test, and lint
 
 ### API

@@ -1,1 +1,19 @@
+# Reguły wspólne dla repo; specyficzne dla części są w api/.gitignore i azure-deploy/.gitignore
+
+# System
 .DS_Store
+
+# Node (wtyczka @mlflow/opencode z package.json)
+node_modules/
+
+# Zmienne środowiskowe (mogą zawierać sekrety), także dla docker compose z korzenia
+.env
+.env.*
+!.env.example
+
+# Claude Code: ustawienia lokalne
+.claude/settings.local.json
+
+# Playwright MCP: logi i zrzuty
+.playwright-mcp/
+

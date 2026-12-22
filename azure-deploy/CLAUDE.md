@@ -74,3 +74,13 @@ Testów nie ma. Weryfikacją jest `fmt` + `validate` + `plan`.
 - `INSTRUKCJE.md` to instrukcja dla kursanta (setup, zasady, typowe błędy). Przy zmianie zasad demo aktualizuj
   ją razem z tym plikiem i z `.claude/agents/tf-reviewer.md` (ten dopuszcza więcej rozmiarów VM niż `Standard_B1s`
   i nie wymienia Front Door/CDN).
+
+## Conventional Commits
+
+Pracujesz w [Conventional Commits](https://www.conventionalcommits.org/). Każdy commit i tytuł PR ma format
+`<typ>(<zakres>): <opis>`, np. `feat(azure-deploy): dodaj alert na usunięcie RG`.
+
+- Typy: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`.
+- Zakres jest opcjonalny.
+- Zmianę łamiącą zgodność oznacz `!` po typie lub zakresie albo stopką `BREAKING CHANGE:`.
+
